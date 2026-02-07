@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Fingerprint Scan and Save</title>
+  <style>
+    body {
+      background-image: url('BG-1.jpg');
+      background-size: cover;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding-top: 100px;
+    }
+    .container {
+      background: rgba(0,0,0,0.6);
+      display: inline-block;
+      padding: 30px;
+      border-radius: 15px;
+    }
+    .button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+  <script src="https://openfpcdn.io/fingerprintjs/v4"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>Scan Fingerprint (Simulated)</h2>
+    <button class="button" onclick="scanFingerprint()">Scan and Save</button>
+    <p id="result"></p>
+  </div>
+  <script>
+    async function scanFingerprint() {
+      const fp = await FingerprintJS.load();
+      const result = await fp.get();
+      document.getElementById('result').innerText = "Fingerprint ID: " + result.visitorId;
+
+      // Download JSON with fingerprint data
+      const blob = new Blob([JSON.stringify(result, null, 2)], {type: "application/json"});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "browser_fingerprint.json";
+      a.click();
+    }
+  </script>
+</body>
+</html>

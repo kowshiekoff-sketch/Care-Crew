@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Health Portal - Home</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start; /* start from top */
+      justify-content: center;
+      color: #fff;
+      overflow: hidden;
+      background: url('BG-1.jpg') center center no-repeat;
+      background-size: 0%; /* start very small */
+      animation: bgZoom 2s ease forwards;
+    }
+
+    /* Background zoom animation from center to full cover */
+    @keyframes bgZoom {
+      0% { background-size: 0%; filter: brightness(0.6); }
+      100% { background-size: cover; filter: brightness(1); }
+    }
+
+    .overlay {
+      background: rgba(0,0,0,0.55);
+      padding: 40px;
+      border-radius: 12px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1s ease, transform 1s ease;
+      margin-top: 100px; /* adjustable top margin */
+    }
+
+    .overlay.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h1 {
+      margin-bottom: 25px;
+      font-size: 28px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 1s forwards;
+      animation-delay: 0.2s;
+    }
+
+    .lang-btn {
+      padding: 12px 18px;
+      margin: 6px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #2186d4;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .lang-btn:hover { background: #4099de; }
+
+    .overlay.show .lang-btn:nth-child(2) { animation: fadeInUp 0.8s forwards 0.6s; }
+    .overlay.show .lang-btn:nth-child(3) { animation: fadeInUp 0.8s forwards 0.9s; }
+    .overlay.show .lang-btn:nth-child(4) { animation: fadeInUp 0.8s forwards 1.2s; }
+
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    #main-content { display: none; flex-direction: column; align-items: center; }
+
+    .action-btn {
+      padding: 14px 22px;
+      margin: 8px;
+      font-size: 17px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #f8f8f8;
+      color: #2186d4;
+      font-weight: bold;
+    }
+    .action-btn:hover { background: #eaeaea; }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay">
+    <!-- Language Selector -->
+    <div id="language-selector">
+      <h1>Select Your Language / உங்கள் மொழியைத் தேர்ந்தெடுக்கவும் / अपनी भाषा चुनें</h1>
+      <button class="lang-btn" data-lang="en">English</button>
+      <button class="lang-btn" data-lang="ta">தமிழ்</button>
+      <button class="lang-btn" data-lang="hi">हिन्दी</button>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+      <h1 id="welcome-text">Welcome</h1>
+      <button id="patient-login-btn" class="action-btn"></button>
+      <button id="doctor-login-btn" class="action-btn"></button>
+      <button id="patient-register-btn" class="action-btn"></button>
+    </div>
+  </div>
+
+  <script>
+    // Wait for background zoom to finish, then show overlay
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        document.getElementById("overlay").classList.add("show");
+      }, 2000); // match animation duration
+    });
+
+    const translations = {
+      en: { welcome: "Welcome to Health Portal", patientLogin: "Patient Login", doctorLogin: "Doctor Login", patientRegistration: "Patient Registration" },
+      ta: { welcome: "மருத்துவ வலைத்தளத்திற்கு வரவேற்கிறோம்", patientLogin: "நோயாளர் உள்நுழைவு", doctorLogin: "மருத்துவர் உள்நுழைவு", patientRegistration: "நோயாளர் பதிவு" },
+      hi: { welcome: "स्वास्थ्य पोर्टल में आपका स्वागत है", patientLogin: "मरीज़ लॉगिन", doctorLogin: "डॉक्टर लॉगिन", patientRegistration: "मरीज़ पंजीकरण" }
+    };
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const lang = btn.getAttribute("data-lang");
+        localStorage.setItem("selectedLanguage", lang);
+
+        document.getElementById("welcome-text").textContent = translations[lang].welcome;
+        document.getElementById("patient-login-btn").textContent = translations[lang].patientLogin;
+        document.getElementById("doctor-login-btn").textContent = translations[lang].doctorLogin;
+        document.getElementById("patient-register-btn").textContent = translations[lang].patientRegistration;
+
+        document.getElementById("patient-login-btn").onclick = () => window.location.href = "PatientLogin.html";
+        document.getElementById("doctor-login-btn").onclick = () => window.location.href = "DoctorLogin.html";
+        document.getElementById("patient-register-btn").onclick = () => window.location.href = "Registration page.html";
+
+        document.getElementById("language-selector").style.display = "none";
+        document.getElementById("main-content").style.display = "flex";
+      });
+    });
+  </script>
+</body>
+</html>

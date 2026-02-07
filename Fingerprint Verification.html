@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fingerprint Registration with WebAuthn</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial,sans-serif;
+      background: url('BG-1.jpg') center center/cover no-repeat fixed;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fingerprint-box {
+      background: #ffffffcc;
+      padding: 38px 46px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(31,38,135,0.20);
+      min-width: 340px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    h2 {
+      color: #2186d4;
+      margin-bottom: 17px;
+    }
+    .verify-fingerprint-btn {
+      width: 88%;
+      padding: 15px 0;
+      background: #2186d4;
+      color: #fff;
+      border: none;
+      font-size: 17px;
+      border-radius: 7px;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: background 0.18s;
+    }
+    .verify-fingerprint-btn:hover { background: #4099de; }
+    #success-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: url('BG-1.jpg') center center/cover no-repeat fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #00ff00;
+      font-size: 3rem;
+      text-shadow: 0 0 15px #00ff00aa;
+      z-index: 9999;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    #success-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    #success-video {
+      max-width: 80vw;
+      max-height: 60vh;
+      border-radius: 12px;
+      box-shadow: 0 0 30px #00ff00dd;
+      margin-bottom: 20px;
+    }
+    #error-message {
+      color: #c00;
+      font-size: 1.2rem;
+      margin-top: 15px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="fingerprint-box" id="fingerprintBox">
+    <h2 id="fp-title"></h2>
+    <button class="verify-fingerprint-btn" onclick="startFingerprintAuth()" id="fp-btn"></button>
+    <div id="error-message"></div>
+  </div>
+
+  <div id="success-overlay">
+    <video id="success-video" autoplay muted playsinline>
+      <source src="fingerprint-verified.mp4" type="video/mp4" />
+      Your browser does not support video.
+    </video>
+    <div id="success-text"></div>
+  </div>
+
+  <script>
+    // Translations
+    const translations = {
+      en: {
+        title: "Fingerprint Registration",
+        scanBtn: "Scan Fingerprint",
+        success: "Fingerprint Verified successfully.",
+        errorNotSupported: "Web Authentication API not supported on this browser/device.",
+        errorFailed: "Fingerprint authentication failed or cancelled."
+      },
+      ta: {
+        title: "விரல் அச்சு பதிவு",
+        scanBtn: "விரல் அச்சை ஸ்கேன் செய்யவும்",
+        success: "விரல் அச்சு வெற்றிகரமாக சரிபார்க்கப்பட்டது.",
+        errorNotSupported: "இணைய அங்கீகார API இந்த உலாவி/சாதனத்தில் ஆதரிக்கப்படவில்லை.",
+        errorFailed: "விரல் அச்சு அங்கீகாரம் தோல்வியடைந்தது அல்லது ரத்து செய்யப்பட்டது."
+      },
+      hi: {
+        title: "फिंगरप्रिंट पंजीकरण",
+        scanBtn: "फिंगरप्रिंट स्कैन करें",
+        success: "फिंगरप्रिंट सफलतापूर्वक सत्यापित हुआ।",
+        errorNotSupported: "वेब ऑथेंटिकेशन API इस ब्राउज़र/डिवाइस पर समर्थित नहीं है।",
+        errorFailed: "फिंगरप्रिंट प्रमाणीकरण विफल हुआ या रद्द कर दिया गया।"
+      }
+    };
+
+    // Apply selected language
+    const lang = localStorage.getItem("selectedLanguage") || "en";
+    const t = translations[lang];
+    document.getElementById("fp-title").textContent = t.title;
+    document.getElementById("fp-btn").textContent = t.scanBtn;
+    document.getElementById("success-text").textContent = t.success;
+
+    async function startFingerprintAuth() {
+      const errorMsg = document.getElementById("error-message");
+      const fingerprintBox = document.getElementById("fingerprintBox");
+      const successOverlay = document.getElementById("success-overlay");
+      const successVideo = document.getElementById("success-video");
+
+      errorMsg.style.display = "none";
+
+      if (!window.PublicKeyCredential) {
+        errorMsg.textContent = t.errorNotSupported;
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      try {
+        const options = {
+          publicKey: {
+            challenge: new Uint8Array([
+              0x8C, 0xFA, 0x44, 0x6A, 0xEF, 0x56, 0x36, 0x12,
+              0x9D, 0x48, 0x02, 0x19, 0xA5, 0x26, 0x7A, 0x6A
+            ]).buffer,
+            timeout: 60000,
+            allowCredentials: [],
+            userVerification: "required"
+          }
+        };
+
+        const credential = await navigator.credentials.get(options);
+
+        if (credential) {
+          fingerprintBox.style.display = "none";
+          successOverlay.classList.add("active");
+
+          successVideo.currentTime = 0;
+          successVideo.play();
+
+          if (successOverlay.requestFullscreen) {
+            successOverlay.requestFullscreen().catch(() => {});
+          }
+
+          setTimeout(() => {
+            if (document.fullscreenElement) {
+              document.exitFullscreen();
+            }
+            successOverlay.classList.remove("active");
+            fingerprintBox.style.display = "block";
+          }, 2000);
+        }
+      } catch (err) {
+        console.error("Fingerprint auth error:", err);
+        errorMsg.textContent = t.errorFailed;
+        errorMsg.style.display = "block";
+      }
+    }
+  </script>
+</body>
+</html>

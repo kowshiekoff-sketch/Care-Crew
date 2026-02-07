@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patient Registration with OTP</title>
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url('BG-1.jpg') center center/cover no-repeat fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .registration-box {
+      background: #ffffffcc;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(31,38,135,0.18);
+      padding: 32px 40px;
+      text-align: center;
+      min-width: 320px;
+    }
+    h2 { color: #2186d4; margin-bottom: 24px; }
+    label {
+      display: block; margin: 14px 0 8px;
+      text-align: left; color: #253858; font-weight: bold;
+    }
+    input[type="text"], input[type="tel"], input[type="number"] {
+      width: 100%; padding: 12px 10px; margin-bottom: 5px;
+      border-radius: 6px; border: 1px solid #ccc; font-size: 16px;
+      background: #f8faff; transition: border-color 0.2s; box-sizing: border-box;
+    }
+    input:focus { border: 1.5px solid #2186d4; outline: none; }
+    .verify-btn, .otp-btn {
+      width: 100%; padding: 12px 0; margin-top: 16px;
+      background: #2186d4; color: #fff; font-size: 17px;
+      border: none; border-radius: 6px; cursor: pointer;
+    }
+    .verify-btn:hover, .otp-btn:hover { background: #4099de; }
+    #otpSection { display: none; }
+    .msg { color: #009900; margin-top: 10px; }
+    .error { color: #c00; margin-top: 10px;}
+  </style>
+</head>
+<body>
+  <div class="registration-box">
+    <h2 id="title"></h2>
+    <form id="regForm" autocomplete="off" onsubmit="return false;">
+      <label for="name" id="label-name"></label>
+      <input type="text" id="name" required>
+      <label for="mobile" id="label-mobile"></label>
+      <input type="tel" id="mobile" pattern="[6-9]{1}[0-9]{9}" maxlength="10" required>
+      <button class="verify-btn" id="sendOtpBtn"></button>
+    </form>
+    <div id="otpSection">
+      <label for="otp" id="label-otp"></label>
+      <input type="number" id="otp" maxlength="6" required>
+      <button class="otp-btn" id="verifyOtpBtn"></button>
+      <div class="msg" id="resultMsg"></div>
+      <div class="error" id="errorMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        title: "Doctor Login",
+        name: "Name (As per Aadhaar)",
+        mobile: "Mobile Number (Registered in Aadhaar)",
+        verify: "Verify with OTP",
+        otpLabel: "Enter OTP sent to mobile",
+        submitOtp: "Submit OTP",
+        otpVerified: "OTP Verified! Redirecting...",
+        otpError: "Incorrect OTP. Please try again.",
+        invalidInput: "Please enter valid name and mobile number."
+      },
+      ta: {
+        title: "மருத்துவர் உள்நுழைவு",
+        name: "பெயர் (ஆதாரில் உள்ளபடி)",
+        mobile: "மொபைல் எண் (ஆதாரில் பதிவு செய்யப்பட்ட எண்)",
+        verify: "OTP மூலம் சரிபார்க்கவும்",
+        otpLabel: "மொபைல் அனுப்பப்பட்ட OTP-ஐ உள்ளிடவும்",
+        submitOtp: "OTP சமர்ப்பிக்கவும்",
+        otpVerified: "OTP சரிபார்க்கப்பட்டது! மாற்றப்படுகிறது...",
+        otpError: "OTP தவறானது. மீண்டும் முயற்சிக்கவும்.",
+        invalidInput: "சரியான பெயர் மற்றும் மொபைல் எண்ணை உள்ளிடவும்."
+      },
+      hi: {
+        title: "डॉक्टर लॉगिन",
+        name: "नाम (आधार के अनुसार)",
+        mobile: "मोबाइल नंबर (आधार में पंजीकृत)",
+        verify: "OTP से सत्यापित करें",
+        otpLabel: "मोबाइल पर भेजा गया OTP दर्ज करें",
+        submitOtp: "OTP सबमिट करें",
+        otpVerified: "OTP सत्यापित! रीडायरेक्ट हो रहा है...",
+        otpError: "गलत OTP। कृपया पुनः प्रयास करें।",
+        invalidInput: "कृपया सही नाम और मोबाइल नंबर दर्ज करें।"
+      }
+    };
+
+    // Get selected language
+    const lang = localStorage.getItem("selectedLanguage") || "en";
+    const t = translations[lang];
+
+    // Apply translations
+    document.getElementById("title").textContent = t.title;
+    document.getElementById("label-name").textContent = t.name;
+    document.getElementById("label-mobile").textContent = t.mobile;
+    document.getElementById("sendOtpBtn").textContent = t.verify;
+    document.getElementById("label-otp").textContent = t.otpLabel;
+    document.getElementById("verifyOtpBtn").textContent = t.submitOtp;
+
+    let generatedOtp = '';
+    document.getElementById("sendOtpBtn").onclick = function() {
+      let mobile = document.getElementById("mobile").value;
+      let name = document.getElementById("name").value;
+      if (!name || !mobile.match(/^[6-9][0-9]{9}$/)) {
+        document.getElementById("errorMsg").textContent = t.invalidInput;
+        return false;
+      }
+      document.getElementById("errorMsg").textContent = '';
+      generatedOtp = '' + Math.floor(100000 + Math.random() * 900000);
+      alert("Your OTP is: " + generatedOtp); // For testing
+      document.getElementById("regForm").style.display = 'none';
+      document.getElementById("otpSection").style.display = 'block';
+      return false;
+    };
+
+    document.getElementById("verifyOtpBtn").onclick = function() {
+      let userOtp = document.getElementById("otp").value;
+      if (userOtp === generatedOtp) {
+        document.getElementById("resultMsg").textContent = t.otpVerified;
+        window.open("Fingerprint Verification.html", "_blank");
+      } else {
+        document.getElementById("errorMsg").textContent = t.otpError;
+      }
+      return false;
+    };
+  </script>
+</body>
+</html>
